@@ -64,7 +64,7 @@ The platform integrates Large Language Models (LLMs), Retrieval-Augmented Genera
 - Assessment scores and performance.
 - Strengths and weaknesses.
 - Learning recommendations.
-- Preparation progress tracking
+- Preparation progress tracking.
 
 ## 🛠️ Technology Stack
 
