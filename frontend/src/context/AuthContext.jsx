@@ -76,6 +76,11 @@ export function AuthProvider({ children }) {
     [authenticate],
   );
 
+  const loginWithGoogle = useCallback(
+    (credential) => authenticate('/auth/google', { credential }),
+    [authenticate],
+  );
+
   const register = useCallback(
     (credentials) => authenticate('/auth/register', credentials),
     [authenticate],
@@ -92,8 +97,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, token, login, register, logout, isLoading }),
-    [user, token, login, register, logout, isLoading],
+    () => ({ user, token, login, loginWithGoogle, register, logout, isLoading }),
+    [user, token, login, loginWithGoogle, register, logout, isLoading],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

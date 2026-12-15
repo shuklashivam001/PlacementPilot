@@ -609,6 +609,36 @@ a.module-card:hover {
   text-underline-offset: 3px;
 }
 
+.google-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 14px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.google-auth-divider::before,
+.google-auth-divider::after {
+  height: 1px;
+  flex: 1;
+  background: #e3ebe7;
+  content: '';
+}
+
+.google-auth-button {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+}
+
+.auth-google-status {
+  margin: 18px 0 0;
+  color: var(--color-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
 .loading-state {
   min-height: 100vh;
   display: flex;

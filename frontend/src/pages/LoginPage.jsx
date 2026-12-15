@@ -6,6 +6,7 @@ import Loader from '../components/Loader.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import Icon from '../components/Icon.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import GoogleAuthButton from '../components/GoogleAuthButton.jsx';
 
 const features = ['Job description analysis', 'Resume skill gap', 'Assessment practice', 'AI mock interview', 'Learning assistant', 'Preparation planner'];
 
@@ -84,6 +85,7 @@ function LoginPage() {
               {isSubmitting ? 'Logging in…' : 'Log in'}
             </button>
           </form>
+          <GoogleAuthButton />
           <p className="auth-switch">
             New to PlacementPilot? <Link to="/register">Create an account</Link>
           </p>

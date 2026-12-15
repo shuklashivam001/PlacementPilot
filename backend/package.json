@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "smoke:auth": "node scripts/smoke-auth.mjs",
+    "smoke:google-auth": "node scripts/smoke-google-auth.mjs",
     "smoke:hardening": "node scripts/smoke-hardening.mjs",
     "smoke:planner": "node scripts/smoke-planner.mjs",
     "seed:questions": "node scripts/seed-questions.mjs",

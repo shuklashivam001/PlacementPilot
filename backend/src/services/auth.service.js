@@ -49,3 +49,72 @@ export const loginUser = async ({ email, password }) => {
 
   return authResult(user);
 };
+
+const verifyGoogleIdToken = async (idToken) => {
+  if (!env.googleClientId) throw new ApiError(503, 'Google sign-in is not configured');
+
+  let response;
+  try {
+    response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`, {
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch {
+    throw new ApiError(503, 'Google sign-in could not be reached. Please try again.');
+  }
+
+  if (!response.ok) throw new ApiError(401, 'Invalid Google credential');
+  let claims;
+  try {
+    claims = await response.json();
+  } catch {
+    throw new ApiError(401, 'Invalid Google credential');
+  }
+
+  const expiresAt = Number(claims.exp);
+  if (
+    claims.aud !== env.googleClientId ||
+    (claims.iss !== 'https://accounts.google.com' && claims.iss !== 'accounts.google.com') ||
+    claims.email_verified !== 'true' ||
+    typeof claims.sub !== 'string' || !claims.sub ||
+    typeof claims.email !== 'string' || !claims.email ||
+    !Number.isFinite(expiresAt) || expiresAt <= Math.floor(Date.now() / 1000)
+  ) {
+    throw new ApiError(401, 'Invalid Google credential');
+  }
+
+  const displayName = typeof claims.name === 'string' && claims.name.trim()
+    ? claims.name.trim().slice(0, 60)
+    : claims.email.split('@')[0].slice(0, 60);
+
+  return {
+    googleId: claims.sub,
+    email: claims.email.trim().toLowerCase(),
+    name: displayName.length >= 2 ? displayName : 'Google Student',
+  };
+};
+
+export const loginWithGoogle = async ({ credential }) => {
+  const identity = await verifyGoogleIdToken(credential);
+  let user = await User.findOne({ googleId: identity.googleId });
+
+  if (!user) {
+    user = await User.findOne({ email: identity.email }).select('+googleId');
+    if (user) {
+      if (user.googleId && user.googleId !== identity.googleId) {
+        throw new ApiError(409, 'This email is linked to a different Google account');
+      }
+      user.googleId = identity.googleId;
+      await user.save();
+    } else {
+      try {
+        user = await User.create({ ...identity });
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+        user = await User.findOne({ googleId: identity.googleId });
+        if (!user) throw new ApiError(409, 'This email is already registered');
+      }
+    }
+  }
+
+  return authResult(user);
+};
