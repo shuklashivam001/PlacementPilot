@@ -58,16 +58,22 @@ export const analyzeJobDescription = (description) =>
       throw new ApiError(502, 'AI service returned an invalid analysis');
     }
 
-    const listFields = [
-      'required_skills',
-      'preferred_skills',
-      'eligibility_criteria',
-      'selection_rounds',
+    const listFields = ['soft_skills', 'responsibilities', 'selection_stages', 'keywords', 'preparation_plan'];
+    const technicalFields = [
+      'programming_languages', 'frameworks_and_libraries', 'databases',
+      'development_tools', 'other_requirements',
     ];
-    const isValid =
-      typeof data.analysis.role_title === 'string' &&
-      typeof data.analysis.summary === 'string' &&
-      listFields.every((field) => Array.isArray(data.analysis[field]));
+    const overview = data.analysis.role_overview;
+    const eligibility = data.analysis.eligibility;
+    const isString = (value) => typeof value === 'string';
+    const isStringList = (value) => Array.isArray(value) && value.every(isString);
+    const isValid = overview && eligibility && data.analysis.technical_skills &&
+      ['job_title', 'company', 'location', 'experience_required', 'summary'].every((field) => isString(overview[field])) &&
+      ['educational_qualification', 'degree_or_specialization', 'minimum_academics', 'backlog_criteria', 'experience_requirements']
+        .every((field) => isString(eligibility[field])) &&
+      isStringList(eligibility.other_conditions) &&
+      technicalFields.every((field) => isStringList(data.analysis.technical_skills[field])) &&
+      listFields.every((field) => isStringList(data.analysis[field]));
     if (!isValid) throw new ApiError(502, 'AI service returned an invalid analysis');
     return data.analysis;
   });

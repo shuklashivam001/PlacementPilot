@@ -7,15 +7,40 @@ class JobDescriptionRequest(BaseModel):
     description: str = Field(min_length=50, max_length=20_000)
 
 
-class JobDescriptionAnalysis(BaseModel):
-    role_title: str = Field(min_length=1, max_length=160)
-    company: str | None = Field(default=None, max_length=160)
-    experience_level: str = Field(min_length=1, max_length=120)
+class JobRoleOverview(BaseModel):
+    job_title: str = Field(min_length=1, max_length=160)
+    company: str = Field(default="Not specified", max_length=160)
+    location: str = Field(default="Not specified", max_length=160)
+    experience_required: str = Field(default="Not specified", max_length=160)
     summary: str = Field(min_length=1, max_length=1200)
-    required_skills: list[str] = Field(max_length=30)
-    preferred_skills: list[str] = Field(max_length=30)
-    eligibility_criteria: list[str] = Field(max_length=20)
-    selection_rounds: list[str] = Field(max_length=20)
+
+
+class JobTechnicalSkills(BaseModel):
+    programming_languages: list[str] = Field(max_length=20)
+    frameworks_and_libraries: list[str] = Field(max_length=20)
+    databases: list[str] = Field(max_length=20)
+    development_tools: list[str] = Field(max_length=20)
+    other_requirements: list[str] = Field(max_length=20)
+
+
+class JobEligibility(BaseModel):
+    educational_qualification: str = Field(default="Not specified", max_length=300)
+    degree_or_specialization: str = Field(default="Not specified", max_length=300)
+    minimum_academics: str = Field(default="Not specified", max_length=300)
+    backlog_criteria: str = Field(default="Not specified", max_length=300)
+    experience_requirements: str = Field(default="Not specified", max_length=300)
+    other_conditions: list[str] = Field(max_length=15)
+
+
+class JobDescriptionAnalysis(BaseModel):
+    role_overview: JobRoleOverview
+    technical_skills: JobTechnicalSkills
+    soft_skills: list[str] = Field(max_length=20)
+    eligibility: JobEligibility
+    responsibilities: list[str] = Field(max_length=20)
+    selection_stages: list[str] = Field(max_length=15)
+    keywords: list[str] = Field(max_length=30)
+    preparation_plan: list[str] = Field(min_length=1, max_length=10)
 
 
 class SkillGap(BaseModel):
